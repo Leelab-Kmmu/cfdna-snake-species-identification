@@ -20,7 +20,7 @@ df <- data.frame(
     "Deinagkistrodon acutus",
     "Protobothrops mucrosquamatus"
   ),
-  count = c(37, 28, 2),
+  count = c(36, 29, 2),
   stringsAsFactors = FALSE
 )
 

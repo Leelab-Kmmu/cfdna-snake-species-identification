@@ -166,13 +166,8 @@ draw_gene_boxplot <- function(plot_df, title_text, left_lab, right_lab) {
   return(p)
 }
 
-# ===================== 4个基因配置 =====================
+# ===================== 4个基因配置（顺序：NBPF11 → KLRC2 → OR4N2 → SPDYE12） =====================
 plot_configs <- list(
-  list(gene="SPDYE12", seq="TSS2K", unk="眼镜蛇", kn="五步蛇",
-       unk_en="Naja atra", kn_en="Deinagkistrodon acutus",
-       file_unk="NDR2K未知预测眼镜蛇基因.csv",
-       file_kn_A="NDR2K眼镜蛇已知基因.csv",
-       file_kn_B="NDR2K五步蛇已知基因.csv"),
   list(gene="NBPF11", seq="NDR", unk="眼镜蛇", kn="五步蛇",
        unk_en="Naja atra", kn_en="Deinagkistrodon acutus",
        file_unk="NDR未知预测眼镜蛇.csv",
@@ -187,7 +182,12 @@ plot_configs <- list(
        unk_en="Deinagkistrodon acutus", kn_en="Protobothrops mucrosquamatus",
        file_unk="NDR未知预测五步蛇基因.csv",
        file_kn_A="NDR五步蛇已知基因.csv",
-       file_kn_B="NDR烙铁头已知基因.csv")
+       file_kn_B="NDR烙铁头已知基因.csv"),
+  list(gene="SPDYE12", seq="TSS2K", unk="眼镜蛇", kn="五步蛇",
+       unk_en="Naja atra", kn_en="Deinagkistrodon acutus",
+       file_unk="NDR2K未知预测眼镜蛇基因.csv",
+       file_kn_A="NDR2K眼镜蛇已知基因.csv",
+       file_kn_B="NDR2K五步蛇已知基因.csv")
 )
 
 sp_abbr_map <- c(

@@ -27,7 +27,7 @@ BASELINE_VERSIONS = {
 SEED = 42
 DATA_DIR = Path(r"C:\Users\谷晓阳\Desktop\shuju")
 # 新目录，避免覆盖旧结果
-OUTPUT_DIR = DATA_DIR / "组图结果文件夹"
+OUTPUT_DIR = DATA_DIR / "未知样本统一预测"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 CFG = {
@@ -194,6 +194,19 @@ shedu95	唐贷地	未知
 shedu98	崔业刚	未知
 shedu99	杜山林	未知
 """
+
+# ===================== 未知病人分组映射 =====================
+# key = standardize_sample_name() 标准化后的样本名
+# value = 未知病人内部统一ID；同一ID的样本会被当作同一病人合并预测
+UNKNOWN_PATIENT_GROUP_MAP = {
+    "lib117": "未知病人1", "lib119": "未知病人1",
+    "lib5":   "未知病人2", "shedu5": "未知病人2",
+    "lib32":  "未知病人3", "shedu32": "未知病人3",
+    "shedu62": "未知病人4",
+    "lib120":  "未知病人5",
+    "lib134":  "未知病人6",
+}
+
 
 os.environ["PYTHONHASHSEED"] = str(SEED)
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -553,6 +566,10 @@ def resolve_patient_info(label_df: pd.DataFrame, data_dir: Path) -> pd.DataFrame
         elif std_name in ext_map:
             patient_list.append(ext_map[std_name])
             source_list.append("actual_sample_patient_map_tsv")
+            mapped_count += 1
+        elif std_name in UNKNOWN_PATIENT_GROUP_MAP:
+            patient_list.append(UNKNOWN_PATIENT_GROUP_MAP[std_name])
+            source_list.append("未知病人组映射")
             mapped_count += 1
         else:
             patient_list.append(raw_name)
@@ -2343,7 +2360,7 @@ def plot_confidence_distance_on_ax(ax, pred_result, display_classes=None):
             color = get_class_color(cls)
             ax.axvline(thr, linestyle="--", color=color, lw=1.0, alpha=0.8)
 
-            label_dx = label_dx_by_rank[idx % len(label_dx_by_rank)]
+            label_dx = 0.0  # 标注与虚线严格对齐，不做水平错位
             ax.text(
                 thr + label_dx,
                 LABEL_Y_START,
@@ -2840,7 +2857,7 @@ def build_paper_figure_1(
         oof_prob,
         class_names,
         CFG.get("paper_main_snake_classes", CFG["target_snake_classes"]),
-        "Train/Validation OOF ROC",
+        "Validation OOF ROC",
     )
     axF.set_box_aspect(1.0)  # v12：正方形绘图区
     add_panel_label(axF, "F")
@@ -2917,7 +2934,7 @@ def save_standalone_paper_figure_2_modules(
         gs_tr[0, 0],
         oof_panel_df,
         title_prefix="",
-        block_title="Train/Validation OOF metrics\n(OOF-calibrated OVR thresholds)",
+        block_title="Validation OOF metrics\n(OOF-calibrated OVR thresholds)",
     )
     tr_png = out_dir / "Paper_Figure_2_TrainOOF_Metrics_Standalone.png"
     tr_pdf = out_dir / "Paper_Figure_2_TrainOOF_Metrics_Standalone.pdf"
@@ -2935,7 +2952,7 @@ def save_standalone_paper_figure_2_modules(
         gs_te[0, 0],
         test_panel_df,
         title_prefix="",
-        block_title="Independent Test metrics\n(thresholds fixed from TrainVal OOF)",
+        block_title="Independent Test metrics\n(thresholds fixed from OOF)",
     )
     te_png = out_dir / "Paper_Figure_2_Test_Metrics_Standalone.png"
     te_pdf = out_dir / "Paper_Figure_2_Test_Metrics_Standalone.pdf"
@@ -3210,7 +3227,7 @@ def build_paper_figure_3(
         gs[0, 0],
         oof_panel_df,
         title_prefix="A",
-        block_title="Train/Validation OOF metrics\n(OOF-calibrated OVR thresholds)",
+        block_title="Validation OOF metrics\n(OOF-calibrated OVR thresholds)",
     )
 
     # ===================== 下半页：B Independent Test 四指标 =====================
@@ -3219,11 +3236,11 @@ def build_paper_figure_3(
         gs[1, 0],
         test_panel_df,
         title_prefix="B",
-        block_title="Independent Test metrics\n(thresholds fixed from TrainVal OOF)",
+        block_title="Independent Test metrics\n(thresholds fixed from OOF)",
     )
 
     fig.suptitle(
-        "Figure 3. Per-species classification metrics on TrainVal OOF and the independent test set",
+        "Figure 3. Per-species classification metrics on OOF and the independent test set",
         fontsize=12,
         fontweight="bold",
         y=0.985,
@@ -3538,20 +3555,20 @@ def main():
         prob=oof_prob,
         class_names=class_names,
         target_class_names=CFG.get("paper_main_snake_classes", CFG["target_snake_classes"]),
-        title="Train/Validation OOF ROC (strict, main species)",
+        title="Validation OOF ROC (strict, main species)",
         save_path_pdf=OUTPUT_DIR / "Figure_1A_Train_OOF_ROC.pdf",
         save_path_png=OUTPUT_DIR / "Figure_1A_Train_OOF_ROC.png",
     )
 
     plot_metric_panel(
         metric_df=oof_panel_df_threshold,
-        title="Figure 1B Train/Validation OOF Metrics (OOF-calibrated OVR thresholds)",
+        title="Figure 1B Validation OOF Metrics (OOF-calibrated OVR thresholds)",
         save_path_pdf=OUTPUT_DIR / "Figure_1B_Train_OOF_Metrics.pdf",
         save_path_png=OUTPUT_DIR / "Figure_1B_Train_OOF_Metrics.png",
     )
     plot_metric_panel(
         metric_df=oof_panel_df_argmax,
-        title="Supplementary Train/Validation OOF Metrics (argmax reference)",
+        title="Supplementary Validation OOF Metrics (argmax reference)",
         save_path_pdf=OUTPUT_DIR / "Figure_1B_Train_OOF_Metrics_argmax_reference.pdf",
         save_path_png=OUTPUT_DIR / "Figure_1B_Train_OOF_Metrics_argmax_reference.png",
     )
@@ -3682,7 +3699,7 @@ def main():
 
     plot_metric_panel(
         metric_df=test_panel_df_threshold,
-        title="Figure 2B Independent Test Metrics (thresholds fixed from TrainVal OOF)",
+        title="Figure 2B Independent Test Metrics (thresholds fixed from OOF)",
         save_path_pdf=OUTPUT_DIR / "Figure_2B_Test_Metrics.pdf",
         save_path_png=OUTPUT_DIR / "Figure_2B_Test_Metrics.png",
     )

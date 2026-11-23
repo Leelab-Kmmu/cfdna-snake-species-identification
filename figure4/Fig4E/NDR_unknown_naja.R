@@ -10,26 +10,25 @@ df <- as.data.frame(df, check.names = FALSE, stringsAsFactors = FALSE)
 
 # 基因列表（已替换为50个目标基因）
 target_genes <- c(
-  "PDE4DIP", "USP17L24", "USP17L13", "FAM90A5", "PLA2G10", "HIC2",
-  "SULT1A4", "CFC1", "STRC", "ZNG1F", "DEFB130B", "NCF1",
-  "RIMBP3B", "PRR23D1", "PLGLB1", "NPIPA8", "CRYAA", "OR2A42",
-  "NPIPB6", "KLRC2", "ZNF658", "FCGR1A", "GSTT2B", "FAM72B",
-  "CKMT1A", "OR4N2", "NUTM2B", "DEFB103A", "OR51A4", "NUTM2A",
-  "HNRNPH1", "H2AC19", "LINC02210-CRHR1", "GET4", "INSM1", "MBD3L5",
-  "GPR42", "NBPF11", "TUBB", "SPDYE12", "MDC1", "PHLPP1",
-  "HCN2", "SFT2D3", "ORAI2", "CUX1", "FRG1", "CACNA1H",
-  "GDF11", "AGPAT3"
+  "PDE4DIP", "USP17L13", "USP17L24", "FAM90A5", "PLA2G10", "SULT1A4",
+  "HIC2", "CFC1", "NCF1", "ZNG1F", "STRC", "DEFB130B",
+  "RIMBP3B", "PRR23D1", "PLGLB1", "OR2A42", "NPIPB6", "CRYAA",
+  "NPIPA8", "KLRC2", "ZNF658", "FCGR1A", "GSTT2B", "CKMT1A",
+  "FAM72B", "OR4N2", "NUTM2B", "DEFB103A", "OR51A4", "NUTM2A",
+  "HNRNPH1", "LINC02210-CRHR1", "H2AC19", "GET4", "INSM1", "MBD3L5",
+  "NBPF11", "SPDYE12", "GPR42", "TUBB", "MDC1", "PHLPP1",
+  "ORAI2", "HCN2", "SFT2D3", "CUX1", "MOSPD3", "CIC",
+  "FRG1", "CACNA1H"
 )
 
-# ===================== 样本列表（已替换为37个目标样本） =====================
+# ===================== 样本列表（已替换为36个目标样本） =====================
 target_samples <- c(
-  "Lib-117", "Lib-120", "Lib-134", "Lib-167", "Lib-172", "Lib23-SD",
+  "Lib-120", "Lib-134", "Lib-167", "Lib-172", "Lib23-SD", "Lib32-SD",
   "Lib38-SD", "Lib39-SD", "shedu100", "shedu19", "shedu23", "shedu28",
-  "shedu32", "shedu38", "shedu39", "shedu47", "shedu48", "shedu5",
-  "shedu51", "shedu53", "shedu54", "shedu55", "shedu58", "shedu59",
-  "shedu62", "shedu66", "shedu67", "shedu69", "shedu71", "shedu78",
-  "shedu79", "shedu8", "shedu85", "shedu86", "shedu88", "shedu91",
-  "shedu99"
+  "shedu32", "shedu38", "shedu39", "shedu47", "shedu48", "shedu51",
+  "shedu53", "shedu54", "shedu55", "shedu58", "shedu59", "shedu62",
+  "shedu66", "shedu67", "shedu69", "shedu71", "shedu78", "shedu79",
+  "shedu8", "shedu85", "shedu86", "shedu88", "shedu91", "shedu99"
 )
 
 # 矩阵文件中的样本列名无后缀，直接使用

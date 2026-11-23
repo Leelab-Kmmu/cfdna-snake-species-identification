@@ -12,26 +12,26 @@ df <- as.data.frame(df, check.names = FALSE, stringsAsFactors = FALSE)
 # ===================== 基因列表（已替换） =====================
 target_genes <- c(
   "USP17L24", "PDE4DIP", "USP17L13", "FAM90A5", "HIC2", "PLGLB1",
-  "CRYAA", "NPIPB6", "SULT1A4", "PLA2G10", "NPIPA8", "STRC",
-  "PRR23D1", "NCF1", "FCGR1A", "FAM72B", "GSTT2B", "CFC1",
-  "ZNG1F", "OR2A42", "CKMT1A", "DEFB130B", "RIMBP3B", "KLRC2",
-  "OR4N2", "ZNF658", "MBD3L5", "SPDYE12", "NUTM2B", "DEFB103A",
-  "NBPF11", "LINC02210-CRHR1", "GPR42", "SAMD4B", "NUTM2A", "INSM1",
-  "CDC42EP2", "KIFC2", "OR4F4", "HBM", "TUBB", "OR51A4",
-  "MDC1", "CLPTM1", "H2AC19", "MEF2A", "EPS15", "PHF13",
-  "HINT2", "GPR89A"
+  "NPIPB6", "CRYAA", "SULT1A4", "NPIPA8", "PLA2G10", "PRR23D1",
+  "STRC", "NCF1", "FCGR1A", "FAM72B", "GSTT2B", "CKMT1A",
+  "ZNG1F", "CFC1", "OR2A42", "DEFB130B", "RIMBP3B", "OR4N2",
+  "KLRC2", "ZNF658", "MBD3L5", "SPDYE12", "NUTM2B", "DEFB103A",
+  "NBPF11", "LINC02210-CRHR1", "SAMD4B", "GPR42", "NUTM2A", "INSM1",
+  "CDC42EP2", "KIFC2", "OR4F4", "HBM", "CLPTM1", "TUBB",
+  "OR51A4", "H2AC19", "MDC1", "EPS15", "MEF2A", "PHLPP1",
+  "HINT2", "KCNJ4"
 )
 
 # ===================== 4. 筛选基因 =====================
 df_filter_gene <- df[df$Gene %in% target_genes, ]
 
-# ===================== 5. 样本列表（28个五步蛇样本） =====================
+# ===================== 5. 样本列表（29个五步蛇样本） =====================
 target_samples <- c(
-  "Lib-100", "Lib-119", "Lib-164", "Lib2-SD", "Lib32-SD", "Lib41-SD",
+  "Lib-100", "Lib-117", "Lib-119", "Lib-164", "Lib2-SD", "Lib41-SD",
   "Lib5-SD", "shedu103", "shedu104", "shedu15", "shedu2", "shedu33",
-  "shedu41", "shedu42", "shedu44", "shedu45", "shedu49", "shedu50",
-  "shedu56", "shedu60", "shedu63", "shedu64", "shedu72", "shedu74",
-  "shedu90", "shedu92", "shedu95", "shedu98"
+  "shedu41", "shedu42", "shedu44", "shedu45", "shedu49", "shedu5",
+  "shedu50", "shedu56", "shedu60", "shedu63", "shedu64", "shedu72",
+  "shedu74", "shedu90", "shedu92", "shedu95", "shedu98"
 )
 
 # ===================== 6. 筛选样本（矩阵列名无后缀） =====================
