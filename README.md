@@ -40,7 +40,7 @@ Test-set one-vs-rest AUCs of the final NDR/TSS2K + MLP classifier:
 - *Protobothrops mucrosquamatus*: 0.838
 - *Naja atra*: 0.904
 
-Among 67 unknown snakebite cases, the model provisionally assigned:
+Among 68 unknown snakebite cases, the model provisionally assigned:
 
 - *Deinagkistrodon acutus*: 33
 - *Naja atra*: 33
