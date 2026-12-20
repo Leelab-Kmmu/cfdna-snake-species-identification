@@ -12,7 +12,7 @@ library(dplyr)
 library(patchwork)   # 没装先运行：install.packages("patchwork")
 
 # =========================================================
-# 1. 数据（总数 = 67）
+# 1. 数据（总数 = 68）
 # =========================================================
 df <- data.frame(
   species = c(
@@ -20,7 +20,7 @@ df <- data.frame(
     "Deinagkistrodon acutus",
     "Protobothrops mucrosquamatus"
   ),
-  count = c(36, 29, 2),
+  count = c(33, 33, 2),
   stringsAsFactors = FALSE
 )
 

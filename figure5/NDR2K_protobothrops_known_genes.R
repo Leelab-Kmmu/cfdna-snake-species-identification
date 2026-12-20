@@ -11,15 +11,15 @@ df <- as.data.frame(df, check.names = FALSE, stringsAsFactors = FALSE)
 
 # ===================== 基因列表（已替换） =====================
 target_genes <- c(
-  "USP17L24", "FAM90A5", "PDE4DIP", "USP17L13", "DEFB130B", "HIC2",
-  "STRC", "CFC1", "GSTT2B", "PLA2G10", "NPIPA8", "SULT1A4",
-  "CRYAA", "NPIPB6", "ZNG1F", "OR2A42", "CKMT1A", "NCF1",
-  "FCGR1A", "OR4N2", "PLGLB1", "NUTM2B", "ZNF658", "PRR23D1",
-  "KLRC2", "FAM72B", "RIMBP3B", "TUBB", "GPR42", "MBD3L5",
-  "OR51A4", "SPDYE12", "MDC1", "LINC02210-CRHR1", "DEFB103A", "WHAMM",
-  "PUS7L", "CUX1", "OR4F4", "GET4", "MMP24OS", "CLPTM1",
-  "NUTM2A", "MOSPD3", "H2AC19", "GTPBP1", "ORAI2", "EEFSEC",
-  "ALYREF", "MAZ"
+  "USP17L24", "FAM90A5", "HIC2", "PDE4DIP", "STRC", "DEFB130B",
+  "USP17L13", "CRYAA", "OR2A42", "CFC1", "NPIPB6", "GSTT2B",
+  "NPIPA8", "PLGLB1", "OR4N2", "ZNG1F", "SULT1A4", "ZNF658",
+  "PLA2G10", "NCF1", "PRR23D1", "FAM72B", "FCGR1A", "CKMT1A",
+  "KLRC2", "NUTM2B", "TUBB", "LINC02210-CRHR1", "TAF11L10", "MDC1",
+  "GPR42", "H2AC19", "RIMBP3B", "DEFB103A", "OR4F4", "NUTM2A",
+  "SPDYE12", "MBD3L5", "MOSPD3", "GNA13", "ORAI2", "FRAT2",
+  "SYCE2", "EPS15", "ALYREF", "INSM1", "HMGN2", "EEFSEC",
+  "AGPAT3", "SKI"
 )
 
 # ===================== 4. 筛选出目标基因对应的行 =====================

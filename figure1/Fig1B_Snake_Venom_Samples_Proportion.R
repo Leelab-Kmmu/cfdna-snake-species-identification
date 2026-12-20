@@ -17,7 +17,7 @@ snake_data <- data.frame(
     "Bungarus multicinctus",
     "Trimeresurus stejnegeri"
   ),
-  Count = c(67, 37, 27, 12, 3, 1),
+  Count = c(68, 36, 27, 12, 3, 1),
   stringsAsFactors = FALSE
 )
 

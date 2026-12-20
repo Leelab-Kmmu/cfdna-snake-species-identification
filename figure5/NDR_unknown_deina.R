@@ -10,24 +10,25 @@ df <- as.data.frame(df, check.names = FALSE, stringsAsFactors = FALSE)
 
 # ===================== 基因列表（已替换） =====================
 target_genes <- c(
-  "USP17L24", "PDE4DIP", "USP17L13", "FAM90A5", "HIC2", "PLGLB1",
-  "NPIPB6", "CRYAA", "SULT1A4", "NPIPA8", "PLA2G10", "PRR23D1",
-  "STRC", "NCF1", "FCGR1A", "FAM72B", "GSTT2B", "CKMT1A",
-  "ZNG1F", "CFC1", "OR2A42", "DEFB130B", "RIMBP3B", "OR4N2",
-  "KLRC2", "ZNF658", "MBD3L5", "SPDYE12", "NUTM2B", "DEFB103A",
-  "NBPF11", "LINC02210-CRHR1", "SAMD4B", "GPR42", "NUTM2A", "INSM1",
-  "CDC42EP2", "KIFC2", "OR4F4", "HBM", "CLPTM1", "TUBB",
-  "OR51A4", "H2AC19", "MDC1", "EPS15", "MEF2A", "PHLPP1",
-  "HINT2", "KCNJ4"
+  "USP17L24", "PDE4DIP", "USP17L13", "FAM90A5", "PLGLB1", "HIC2",
+  "CRYAA", "NPIPB6", "SULT1A4", "STRC", "CKMT1A", "PLA2G10",
+  "OR2A42", "NCF1", "PRR23D1", "NPIPA8", "CFC1", "GSTT2B",
+  "FAM72B", "ZNG1F", "RIMBP3B", "DEFB130B", "FCGR1A", "KLRC2",
+  "OR4N2", "ZNF658", "SPDYE12", "MBD3L5", "NUTM2B", "NUTM2A",
+  "SAMD4B", "MDC1", "TUBB", "INSM1", "LINC02210-CRHR1", "OR4F4",
+  "GET4", "H2AC19", "DEFB103A", "PRPSAP2", "GOLGA8J", "FAM90A26",
+  "OR51A4", "NBPF11", "GPR89B", "CD8B", "TAF11L10", "KIFC2",
+  "GNA13", "MEF2A"
 )
 
-# ===================== 样本（已替换为29个五步蛇样本） =====================
+# ===================== 样本（33个病人级五步蛇样本） =====================
 target_samples <- c(
-  "Lib-100", "Lib-117", "Lib-119", "Lib-164", "Lib2-SD", "Lib41-SD",
-  "Lib5-SD", "shedu103", "shedu104", "shedu15", "shedu2", "shedu33",
-  "shedu41", "shedu42", "shedu44", "shedu45", "shedu49", "shedu5",
-  "shedu50", "shedu56", "shedu60", "shedu63", "shedu64", "shedu72",
-  "shedu74", "shedu90", "shedu92", "shedu95", "shedu98"
+  "Lib-100", "Lib-117", "Lib-119", "Lib-120", "Lib-164", "Lib2-SD",
+  "Lib41-SD", "shedu100", "shedu103", "shedu104", "shedu15", "shedu2",
+  "shedu33", "shedu41", "shedu42", "shedu45", "shedu47", "shedu49",
+  "shedu50", "shedu51", "shedu56", "shedu6", "shedu60", "shedu63",
+  "shedu64", "shedu72", "shedu74", "shedu86", "shedu90", "shedu91",
+  "shedu92", "shedu95", "shedu98"
 )
 
 # ===================== 筛选 =====================

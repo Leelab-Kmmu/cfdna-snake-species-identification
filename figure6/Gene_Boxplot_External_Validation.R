@@ -37,6 +37,18 @@ get_sig_label <- function(pval) {
   else return("ns")
 }
 
+# ===================== 面板宽度统一（修复第二排被长图例压窄的问题） =====================
+# 原因：第二排每张图自带底部图例，"Protobothrops mucrosquamatus" 名字太长，
+# 图例挤占单元格宽度，面板被压窄；第一排是 collect 共享图例所以不受影响。
+# 修复：只锁定面板宽度为 3.8cm，图例完整保留（ggplot 原生箱线图图例），
+# 两者互不干扰——锁的是 panel 列宽，图例在面板下方，不参与宽度分配。
+fix_panel_width <- function(p, w = 3.8) {
+  g <- ggplotGrob(p)
+  pi <- g$layout[g$layout$name == "panel", ]
+  g$widths[pi$l] <- unit(w, "cm")
+  g
+}
+
 # ===================== 核心画图函数（标题/legend 对齐已修复） =====================
 draw_gene_boxplot <- function(plot_df, title_text, left_lab, right_lab) {
   plot_df$Group <- factor(plot_df$Group, levels = c(left_lab, right_lab))
@@ -166,28 +178,23 @@ draw_gene_boxplot <- function(plot_df, title_text, left_lab, right_lab) {
   return(p)
 }
 
-# ===================== 4个基因配置（顺序：NBPF11 → KLRC2 → OR4N2 → SPDYE12） =====================
+# ===================== 3个基因配置（顺序：SPDYE12 → MBD3L5 → KLRC2） =====================
 plot_configs <- list(
-  list(gene="NBPF11", seq="NDR", unk="眼镜蛇", kn="五步蛇",
-       unk_en="Naja atra", kn_en="Deinagkistrodon acutus",
-       file_unk="NDR未知预测眼镜蛇.csv",
-       file_kn_A="NDR眼镜蛇已知基因.csv",
-       file_kn_B="NDR五步蛇已知基因.csv"),
-  list(gene="KLRC2", seq="NDR", unk="眼镜蛇", kn="烙铁头",
-       unk_en="Naja atra", kn_en="Protobothrops mucrosquamatus",
-       file_unk="NDR未知预测眼镜蛇.csv",
-       file_kn_A="NDR眼镜蛇已知基因.csv",
-       file_kn_B="NDR烙铁头已知基因.csv"),
-  list(gene="OR4N2", seq="NDR", unk="五步蛇", kn="烙铁头",
-       unk_en="Deinagkistrodon acutus", kn_en="Protobothrops mucrosquamatus",
-       file_unk="NDR未知预测五步蛇基因.csv",
-       file_kn_A="NDR五步蛇已知基因.csv",
-       file_kn_B="NDR烙铁头已知基因.csv"),
   list(gene="SPDYE12", seq="TSS2K", unk="眼镜蛇", kn="五步蛇",
        unk_en="Naja atra", kn_en="Deinagkistrodon acutus",
        file_unk="NDR2K未知预测眼镜蛇基因.csv",
        file_kn_A="NDR2K眼镜蛇已知基因.csv",
-       file_kn_B="NDR2K五步蛇已知基因.csv")
+       file_kn_B="NDR2K五步蛇已知基因.csv"),
+  list(gene="MBD3L5", seq="TSS2K", unk="眼镜蛇", kn="烙铁头",
+       unk_en="Naja atra", kn_en="Protobothrops mucrosquamatus",
+       file_unk="NDR2K未知预测眼镜蛇基因.csv",
+       file_kn_A="NDR2K眼镜蛇已知基因.csv",
+       file_kn_B="NDR2K烙铁头已知基因.csv"),
+  list(gene="KLRC2", seq="NDR", unk="眼镜蛇", kn="烙铁头",
+       unk_en="Naja atra", kn_en="Protobothrops mucrosquamatus",
+       file_unk="NDR未知预测眼镜蛇.csv",
+       file_kn_A="NDR眼镜蛇已知基因.csv",
+       file_kn_B="NDR烙铁头已知基因.csv")
 )
 
 sp_abbr_map <- c(
@@ -261,12 +268,7 @@ if (length(plot_list) == 0) {
   subplot_width  <- 5.25
   subplot_height <- 9.0
   
-  # 第1排整体（两图 + collect 共享图例）
-  row1 <- wrap_plots(row_plots[[1]]) +
-    plot_layout(guides = "collect") &
-    theme(legend.position = "bottom")
-  
-  # 第2排每张图单独包一层，保留各自图例
+  # 第2排图例样式（沿用原 4 基因版的紧凑图例主题）
   legend2_theme <- theme(
     legend.text       = element_text(size = 4.6, vjust = 0.5, margin = margin(l = 0)),
     legend.title      = element_text(size = 4.6, face = "bold", vjust = 0.5, margin = margin(r = 3)),
@@ -275,8 +277,12 @@ if (length(plot_list) == 0) {
     legend.margin     = margin(0, 0, 0, 0),
     legend.box.margin = margin(0, 0, 0, 0)
   )
-  panels2 <- lapply(row_plots[[2]],
-                    function(p) wrap_plots(p & legend2_theme) & theme(legend.position = "bottom"))
+  
+  # 第1排：单图 + 占位（图例保留在图内底部，面板宽度已锁 3.8cm）
+  row1 <- wrap_plots(list(wrap_elements(fix_panel_width(row_plots[[1]][[1]])), plot_spacer()))
+  
+  # 第2排：两图，各自保留原生图例（格式与 4 基因版一致），面板宽度锁定
+  row2 <- wrap_plots(lapply(row_plots[[2]], function(p) wrap_elements(fix_panel_width(p & legend2_theme))))
   
   content_w <- n_max * subplot_width
   content_h <- n_plot_rows * (subplot_height + STRIP_CM)
@@ -299,21 +305,21 @@ if (length(plot_list) == 0) {
     grid.draw(patchworkGrob(row1))
     popViewport()
     
-    if (length(panels2) >= 1) {
+    if (length(row_plots[[2]]) >= 1) {
       y_head2 <- (subplot_height + STRIP_CM / 2) * npc_per_cm
       y_plots <- (subplot_height / 2) * npc_per_cm
       SHIFT_CM <- 0.4
-      for (j in seq_along(panels2)) {
+      for (j in seq_along(row_plots[[2]])) {
         dir <- if (j == 1) -1 else 1
         x_c <- (j - 0.5) / n_max + dir * (SHIFT_CM / content_w)
         grid.text("Gene Expression Boxplot", x = x_c, y = y_head2, gp = heading_gp)
-        pushViewport(viewport(x = x_c, y = y_plots,
-                              width  = 1 / n_max,
-                              height = subplot_height * npc_per_cm,
-                              clip   = "off"))
-        grid.draw(patchworkGrob(panels2[[j]]))
-        popViewport()
       }
+      pushViewport(viewport(x = 0.5, y = y_plots,
+                            width  = 1,
+                            height = subplot_height * npc_per_cm,
+                            clip   = "off"))
+      grid.draw(patchworkGrob(row2))
+      popViewport()
     }
     
     popViewport()
@@ -323,7 +329,7 @@ if (length(plot_list) == 0) {
   draw_final()
   
   cairo_pdf(
-    filename = file.path(save_dir, "Gene_Boxplot_4Genes.pdf"),
+    filename = file.path(save_dir, "Gene_Boxplot_3Genes.pdf"),
     width    = 21.0 / 2.54,
     height   = 29.7 / 2.54
   )
@@ -333,5 +339,5 @@ if (length(plot_list) == 0) {
   cat("\n[DONE]\n")
   cat("each plot:", subplot_width, "x", subplot_height,
       "cm (locked) | content:", content_w, "x", content_h,
-      "cm | PDF:", file.path(save_dir, "Gene_Boxplot_4Genes.pdf"), "\n")
+      "cm | PDF:", file.path(save_dir, "Gene_Boxplot_3Genes.pdf"), "\n")
 }

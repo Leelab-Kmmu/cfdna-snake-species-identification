@@ -12,20 +12,20 @@ warnings.filterwarnings("ignore")
 
 # ===================== 0. 环境/随机种子 =====================
 BASELINE_VERSIONS = {
-    "python": "3.9.23",
+    "python": "3.13.15",
     "pandas": "2.3.2",
-    "scikit-learn": "1.6.1",
-    "torch": "请运行时自动打印",
-    "numpy": "2.0.2",
-    "scipy": "1.13.1",
+    "scikit-learn": "1.10.0",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
     "openpyxl": "3.1.5",
-    "shap": "0.49.1",
-    "matplotlib": "3.9.2",
+    "shap": "0..1",
+    "matplotlib": "3.11.2",
     "seaborn": "0.13.2",
 }
 
 SEED = 42
-DATA_DIR = Path(r"C:\Users\谷晓阳\Desktop\shuju")
+DATA_DIR = Path(r"C:\Users\gxy_2\Desktop\shuju")
 # 新目录，避免覆盖旧结果
 OUTPUT_DIR = DATA_DIR / "未知样本统一预测"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -38,7 +38,8 @@ CFG = {
     "paper_display_classes_with_healthy": ["健康人", "五步蛇", "眼镜蛇", "烙铁头"],
 
     "outer_test_size": 0.30,
-    "cv_splits": 3,
+    "cv_splits": 5,
+    "cv_repeats": 10,
 
     "min_expr": 0.1,
     "min_sample_ratio": 0.20,
@@ -199,7 +200,7 @@ shedu99	杜山林	未知
 # key = standardize_sample_name() 标准化后的样本名
 # value = 未知病人内部统一ID；同一ID的样本会被当作同一病人合并预测
 UNKNOWN_PATIENT_GROUP_MAP = {
-    "lib117": "未知病人1", "lib119": "未知病人1",
+    "lib117": "未知病人1", "lib119": "未知病人1", "shedu6": "未知病人1",
     "lib5":   "未知病人2", "shedu5": "未知病人2",
     "lib32":  "未知病人3", "shedu32": "未知病人3",
     "shedu62": "未知病人4",
@@ -480,8 +481,8 @@ def get_display_name_two_lines_for_plot(class_name: str) -> str:
 
 # ===================== 3. 数据加载与对齐 =====================
 def load_label_table(data_dir: Path) -> pd.DataFrame:
-    label_path = data_dir / "label-1.csv"
-    df = read_csv_robust(label_path)
+    label_path = data_dir / "label.xlsx"
+    df = pd.read_excel(label_path)
 
     sample_col = infer_sample_col(df)
     label_col = infer_label_col(df)
@@ -561,7 +562,7 @@ def resolve_patient_info(label_df: pd.DataFrame, data_dir: Path) -> pd.DataFrame
 
         if label_patient != "" and label_patient not in UNKNOWN_PATIENT_TOKENS:
             patient_list.append(label_patient)
-            source_list.append("label-1")
+            source_list.append("label")
             mapped_count += 1
         elif std_name in ext_map:
             patient_list.append(ext_map[std_name])
@@ -2279,26 +2280,25 @@ def plot_pca_on_ax(ax, known_df, unknown_df, display_classes=None):
                 markeredgewidth=0.3,  # v16b：与散点 edge linewidth=0.3 完全一致，不再是粗黑边
                 label=f"Predicted {get_display_name_for_plot(cls)}",
                 linestyle="",
-                markersize=3.2,
+                markersize=3.0,  # v19：与圆点 markersize 统一，图注内圆/三角大小一致
             )
         )
 
-    # Species 图注在绘图区内部右下角；字号、标记符号、行距一起缩小，
-    # 整个图注块足够小，完全落在右下角空白区，不与散点重叠
+    # v18：图注放回绘图区内部右下角，字号进一步缩小防重叠
     legend_obj = ax.legend(
         handles=legend_handles,
-        fontsize=3.0,
+        fontsize=2.2,
         title="Species",
-        title_fontsize=3.4,
+        title_fontsize=2.5,
         frameon=False,
         loc="lower right",
         bbox_to_anchor=(1.03, 0.00),
         ncol=1,
         numpoints=1,
         borderpad=0.05,
-        labelspacing=0.12,
+        labelspacing=0.7,
         handlelength=0.8,
-        handletextpad=0.25,
+        handletextpad=0.6,
         borderaxespad=0.05,
     )
     # v16b：图例文字统一垂直居中，保证图标与蛇种名称严格在同一水平线上
@@ -3326,7 +3326,7 @@ def main():
 
     split_trainval = meta_trainval.copy().reset_index(drop=True)
     split_trainval["split"] = "TrainVal"
-    split_trainval["用于"] = "训练/三折交叉验证"
+    split_trainval["用于"] = "训练/重复分层5折x10交叉验证"
 
     split_test = meta_test.copy().reset_index(drop=True)
     split_test["split"] = "Independent_Test"
@@ -3335,94 +3335,109 @@ def main():
     split_membership_df = pd.concat([split_trainval, split_test], axis=0).reset_index(drop=True)
     save_csv(split_membership_df, OUTPUT_DIR / "outer_split_membership_7to3.csv")
 
-    section("4. 内层 3 折 CV（折内无泄漏）")
-    skf = StratifiedKFold(n_splits=CFG["cv_splits"], shuffle=True, random_state=SEED)
+    section("4. 内层重复分层 5 折 × 10 次 CV（折内无泄漏）")
+    n_repeats = CFG.get("cv_repeats", 1)
+    n_splits = CFG["cv_splits"]
 
-    oof_prob = np.zeros((len(X_trainval_raw), len(class_names)), dtype=float)
+    oof_prob_sum = np.zeros((len(X_trainval_raw), len(class_names)), dtype=float)
+    oof_prob_cnt = np.zeros(len(X_trainval_raw), dtype=int)
     fold_records = []
     feature_record_rows = []
     fold_species_metric_rows = []
 
-    for fold, (tr_idx, va_idx) in enumerate(skf.split(X_trainval_raw, y_trainval_text), start=1):
-        print(f"\n---------------- Fold {fold} ----------------")
-        X_tr_raw, X_va_raw = X_trainval_raw[tr_idx], X_trainval_raw[va_idx]
-        y_tr_text, y_va_text = y_trainval_text[tr_idx], y_trainval_text[va_idx]
+    global_fold = 0
+    for rep in range(1, n_repeats + 1):
+        skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=SEED + rep)
+        for fold_in_rep, (tr_idx, va_idx) in enumerate(skf.split(X_trainval_raw, y_trainval_text), start=1):
+            global_fold += 1
+            fold = global_fold
+            print(f"\n---------------- Fold {fold}（第{rep}轮 第{fold_in_rep}折）----------------")
+            X_tr_raw, X_va_raw = X_trainval_raw[tr_idx], X_trainval_raw[va_idx]
+            y_tr_text, y_va_text = y_trainval_text[tr_idx], y_trainval_text[va_idx]
 
-        pipe, X_tr_trans = fit_feature_pipeline(X_tr_raw, y_tr_text, all_gene_names, all_gene_sources, CFG)
-        X_va_trans = transform_feature_pipeline(pipe, X_va_raw)
+            pipe, X_tr_trans = fit_feature_pipeline(X_tr_raw, y_tr_text, all_gene_names, all_gene_sources, CFG)
+            X_va_trans = transform_feature_pipeline(pipe, X_va_raw)
 
-        for rank_idx, (g, s, disc_s) in enumerate(zip(
-            pipe["selected_gene_names"],
-            pipe["selected_gene_sources"],
-            pipe["selected_gene_disc_scores"]
-        ), start=1):
-            feature_record_rows.append({
+            for rank_idx, (g, s, disc_s) in enumerate(zip(
+                pipe["selected_gene_names"],
+                pipe["selected_gene_sources"],
+                pipe["selected_gene_disc_scores"]
+            ), start=1):
+                feature_record_rows.append({
+                    "repeat": rep,
+                    "fold": fold,
+                    "原始基因名": g,
+                    "来源": s,
+                    "fold_rank": rank_idx,
+                    "disc_score": float(disc_s),
+                })
+
+            print(f"Fold {fold} 特征流:")
+            print(f"  原始特征: {pipe['n_input_genes']}")
+            print(f"  低表达过滤后: {pipe['n_after_expr']}")
+            print(f"  方差过滤后: {pipe['n_after_var']}")
+            print(f"  判别筛选后: {pipe['n_after_disc']}")
+            print(f"  PCA后: {pipe['n_after_pca']}")
+
+            X_tr_real, y_tr_real_text = prepare_training_data_real_only(
+                X_tr_trans,
+                y_tr_text,
+                stage_name=f"Fold {fold} 训练集"
+            )
+
+            y_tr_real_enc = le.transform(y_tr_real_text)
+            y_va_enc = le.transform(y_va_text)
+
+            model = fit_mlp(
+                X_tr_real,
+                y_tr_real_enc,
+                seed=SEED + rep * 100 + fold_in_rep,
+                n_classes=len(class_names),
+                class_names=class_names,
+                stage_name=f"Fold {fold} 训练集",
+            )
+            va_prob = model.predict_proba(X_va_trans)
+            va_prob = align_prob_columns(va_prob, model.classes_, class_indices)
+
+            oof_prob_sum[va_idx] += va_prob
+            oof_prob_cnt[va_idx] += 1
+
+            va_pred = va_prob.argmax(axis=1)
+            va_acc = accuracy_score(y_va_enc, va_pred)
+            va_f1 = f1_score(y_va_enc, va_pred, average="weighted")
+            va_auc = safe_multiclass_auc(y_va_enc, va_prob, average="weighted")
+
+            fold_species_df = compute_per_species_ovr_metrics(
+                y_true_enc=y_va_enc,
+                y_pred_enc=va_pred,
+                prob=va_prob,
+                class_names=class_names,
+                target_class_names=CFG.get("paper_main_snake_classes", CFG["target_snake_classes"]),
+                dataset_name="CV_Validation_Fold_argmax",
+                fold=fold,
+            )
+            fold_species_metric_rows.extend(fold_species_df.to_dict("records"))
+
+            fold_records.append({
+                "repeat": rep,
                 "fold": fold,
-                "原始基因名": g,
-                "来源": s,
-                "fold_rank": rank_idx,
-                "disc_score": float(disc_s),
+                "fold_in_repeat": fold_in_rep,
+                "val_acc": va_acc,
+                "val_weighted_f1": va_f1,
+                "val_weighted_auc_ovr": va_auc,
+                "n_after_expr": pipe["n_after_expr"],
+                "n_after_var": pipe["n_after_var"],
+                "n_after_disc": pipe["n_after_disc"],
+                "n_after_pca": pipe["n_after_pca"],
             })
 
-        print(f"Fold {fold} 特征流:")
-        print(f"  原始特征: {pipe['n_input_genes']}")
-        print(f"  低表达过滤后: {pipe['n_after_expr']}")
-        print(f"  方差过滤后: {pipe['n_after_var']}")
-        print(f"  判别筛选后: {pipe['n_after_disc']}")
-        print(f"  PCA后: {pipe['n_after_pca']}")
+            print(f"Fold {fold} 验证准确率: {va_acc:.4f}")
+            print(f"Fold {fold} 验证加权F1: {va_f1:.4f}")
+            print(f"Fold {fold} 验证加权AUC: {va_auc:.4f}")
 
-        X_tr_real, y_tr_real_text = prepare_training_data_real_only(
-            X_tr_trans,
-            y_tr_text,
-            stage_name=f"Fold {fold} 训练集"
-        )
 
-        y_tr_real_enc = le.transform(y_tr_real_text)
-        y_va_enc = le.transform(y_va_text)
-
-        model = fit_mlp(
-            X_tr_real,
-            y_tr_real_enc,
-            seed=SEED + fold,
-            n_classes=len(class_names),
-            class_names=class_names,
-            stage_name=f"Fold {fold} 训练集",
-        )
-        va_prob = model.predict_proba(X_va_trans)
-        va_prob = align_prob_columns(va_prob, model.classes_, class_indices)
-
-        oof_prob[va_idx] = va_prob
-
-        va_pred = va_prob.argmax(axis=1)
-        va_acc = accuracy_score(y_va_enc, va_pred)
-        va_f1 = f1_score(y_va_enc, va_pred, average="weighted")
-        va_auc = safe_multiclass_auc(y_va_enc, va_prob, average="weighted")
-
-        fold_species_df = compute_per_species_ovr_metrics(
-            y_true_enc=y_va_enc,
-            y_pred_enc=va_pred,
-            prob=va_prob,
-            class_names=class_names,
-            target_class_names=CFG.get("paper_main_snake_classes", CFG["target_snake_classes"]),
-            dataset_name="CV_Validation_Fold_argmax",
-            fold=fold,
-        )
-        fold_species_metric_rows.extend(fold_species_df.to_dict("records"))
-
-        fold_records.append({
-            "fold": fold,
-            "val_acc": va_acc,
-            "val_weighted_f1": va_f1,
-            "val_weighted_auc_ovr": va_auc,
-            "n_after_expr": pipe["n_after_expr"],
-            "n_after_var": pipe["n_after_var"],
-            "n_after_disc": pipe["n_after_disc"],
-            "n_after_pca": pipe["n_after_pca"],
-        })
-
-        print(f"Fold {fold} 验证准确率: {va_acc:.4f}")
-        print(f"Fold {fold} 验证加权F1: {va_f1:.4f}")
-        print(f"Fold {fold} 验证加权AUC: {va_auc:.4f}")
+    oof_prob = oof_prob_sum / np.maximum(oof_prob_cnt, 1)[:, None]
+    print(f"\n✅ 重复分层CV完成：{n_repeats} 轮 × {n_splits} 折 = {global_fold} 次训练；OOF概率为各轮平均")
 
     fold_df = pd.DataFrame(fold_records)
     save_csv(fold_df, OUTPUT_DIR / "cv_fold_summary.csv")
@@ -3451,7 +3466,7 @@ def main():
             )
         )
         save_csv(cv_species_summary_df, OUTPUT_DIR / "cv_fold_per_species_metrics_main3_summary.csv")
-        print("\n📌 三折CV：每个主蛇种 one-vs-rest 指标均值（argmax参考）：")
+        print(f"\n📌 重复分层{n_splits}折×{n_repeats}次CV：每个主蛇种 one-vs-rest 指标均值（argmax参考）：")
         print(cv_species_summary_df.to_string(index=False))
 
     feature_freq_df = build_feature_frequency_df(feature_record_rows)
@@ -4048,3 +4063,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
