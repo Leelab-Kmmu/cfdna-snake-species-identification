@@ -27,8 +27,8 @@ The study profiled 297 plasma samples by whole-genome cfDNA sequencing:
 
 - 150 healthy controls
 - 147 snakebite patients:
-  - 80 with clinically confirmed causative species
-  - 67 with unknown causative species
+  - 79 with clinically confirmed causative species
+  - 68 with unknown causative species
 
 Confirmed species included *Naja atra*, *Deinagkistrodon acutus*, *Protobothrops mucrosquamatus*, *Bungarus multicinctus*, and *Trimeresurus stejnegeri*.
 
@@ -36,14 +36,14 @@ Confirmed species included *Naja atra*, *Deinagkistrodon acutus*, *Protobothrops
 
 Test-set one-vs-rest AUCs of the final NDR/TSS2K + MLP classifier:
 
-- *Deinagkistrodon acutus*: 0.832
-- *Protobothrops mucrosquamatus*: 0.858
-- *Naja atra*: 0.792
+- *Deinagkistrodon acutus*: 0.939
+- *Protobothrops mucrosquamatus*: 0.838
+- *Naja atra*: 0.904
 
 Among 67 unknown snakebite cases, the model provisionally assigned:
 
-- *Deinagkistrodon acutus*: 29
-- *Naja atra*: 36
+- *Deinagkistrodon acutus*: 33
+- *Naja atra*: 33
 - *Protobothrops mucrosquamatus*: 2
 
 ## Note
